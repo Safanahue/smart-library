@@ -1,0 +1,67 @@
+<!-- Upload Book Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true" style="z-index: 1200;">
+     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" style="max-height: 90vh;">
+        <div class="modal-content admin-modal-content" style="max-height: 85vh; overflow: hidden;">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalLabel">
+                    <i class="bi bi-upload me-2"></i>Upload Book
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="uploadForm" enctype="multipart/form-data" method="post" action="/api/admin/upload">
+                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-bold">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control admin-input" id="title" name="title" placeholder="Enter book title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="author" class="form-label fw-bold">Author <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control admin-input" id="author" name="author" placeholder="Enter author name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control admin-input" id="description" name="description" rows="3" placeholder="Enter book description" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+                        <select class="form-select admin-input" id="category" name="category" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option value="Programming">Programming</option>
+                            <option value="AI">AI</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="Algorithms">Algorithms</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="DevOps">DevOps</option>
+                            <option value="Software Architecture">Software Architecture</option>
+                            <option value="Data Engineering">Data Engineering</option>
+                            <option value="Python">Python</option>
+                            <option value="Data Structure">Data Structure</option>
+                            <option value="Java">Java</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="publication_year" class="form-label fw-bold">Publication Year <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control admin-input" id="publication_year" name="publication_year" placeholder="Enter publication year" min="1900" max="2099" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cover" class="form-label fw-bold">Cover Image <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control admin-input" id="cover" name="cover" accept="image/*" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pdf" class="form-label fw-bold">PDF File <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control admin-input" id="pdf" name="pdf" accept="application/pdf" required>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">
+                        <i class="bi bi-upload me-1"></i>Upload
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

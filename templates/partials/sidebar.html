@@ -1,0 +1,74 @@
+<nav id="sidebarMenu" class="col-md-3 col-lg-3 d-md-block sidebar collapse show">
+    <div class="position-sticky pt-4 sidebar-sticky px-3">
+        <div class="sidebar-header mb-4">
+            <h6 class="text-white-50 text-uppercase small mb-3">Navigation</h6>
+        </div>
+        <ul class="nav flex-column gap-2">
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_books' %}active{% endif %}" href="{{ url_for('admin_books') }}">
+                            <i class="bi bi-book me-2"></i>Upload a Book
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}" href="{{ url_for('admin_users') }}">
+                            <i class="bi bi-people me-2"></i>Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_announcements' %}active{% endif %}" href="{{ url_for('admin_announcements') }}">
+                            <i class="bi bi-megaphone me-2"></i>Announcements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_feedback' %}active{% endif %}" href="{{ url_for('admin_feedback') }}">
+                            <i class="bi bi-chat-dots me-2"></i>Users Feedback
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'admin_statistics' %}active{% endif %}" href="{{ url_for('admin_statistics') }}">
+                            <i class="bi bi-bar-chart-line me-2"></i>Statistics
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'all_books' %}active{% endif %}" href="{{ url_for('all_books') }}">
+                            <i class="bi bi-book me-2"></i>All Books
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'trending_page' %}active{% endif %}" href="{{ url_for('trending_page') }}">
+                            <i class="bi bi-fire me-2"></i>Trending
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'bookmarks' %}active{% endif %}" href="{{ url_for('bookmarks') }}">
+                            <i class="bi bi-bookmark-fill me-2"></i>My Bookmarks
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'feedback' %}active{% endif %}" href="{{ url_for('feedback') }}">
+                            <i class="bi bi-chat-dots me-2"></i>Feedback
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'notifications_page' %}active{% endif %}" href="{{ url_for('notifications_page') }}">
+                            <i class="bi bi-bell me-2"></i>Notifications
+                        </a>
+                    </li>
+                {% endif %}
+            {% endif %}
+        </ul>
+    </div>
+</nav>

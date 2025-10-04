@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="admin-panel">
+    <h1 class="h3 mb-4">Upload a Book</h1>
+
+    <!-- Upload Form -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Book Details</h5>
+        </div>
+        <div class="card-body">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label fw-bold">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control admin-input" id="title" name="title" placeholder="Enter book title" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="author" class="form-label fw-bold">Author <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control admin-input" id="author" name="author" placeholder="Enter author name" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="category" class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+                        <select class="form-select admin-input" id="category" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="python">Python</option>
+                            <option value="ai">AI</option>
+                            <option value="data science">Data Science</option>
+                            <option value="java">Java</option>
+                            <option value="c++">C++</option>
+                            <option value="other">Other</option>
+                            <option value="cs">CS</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="publication_year" class="form-label fw-bold">Published Year <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control admin-input" id="publication_year" name="publication_year" placeholder="e.g., 2023" min="1900" max="2030" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                    <textarea class="form-control admin-input" id="description" name="description" rows="4" placeholder="Enter book description" required></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="cover" class="form-label fw-bold">Cover Image <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control admin-input" id="cover" name="cover" accept="image/*" required>
+                        <div class="form-text">Upload a cover image (PNG, JPG, JPEG, GIF)</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="pdf" class="form-label fw-bold">PDF File <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control admin-input" id="pdf" name="pdf" accept=".pdf" required>
+                        <div class="form-text">Upload the book PDF file</div>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-upload me-2"></i>Upload Book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Books List -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Existing Books</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Uploaded</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                            <tr data-book-id="{{ book.id }}">
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category }}</td>
+                                <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary me-2 edit-btn" data-book-id="{{ book.id }}">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger delete-btn" data-book-id="{{ book.id }}">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-muted">No books uploaded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Success</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                    <p class="mt-3" id="successMessage">Book uploaded successfully!</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Book Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editBookId" name="book_id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editTitle" class="form-label fw-bold">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control admin-input" id="editTitle" name="title" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editAuthor" class="form-label fw-bold">Author <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control admin-input" id="editAuthor" name="author" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editCategory" class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+                            <select class="form-select admin-input" id="editCategory" name="category" required>
+                                <option value="python">Python</option>
+                                <option value="ai">AI</option>
+                                <option value="data science">Data Science</option>
+                                <option value="java">Java</option>
+                                <option value="c++">C++</option>
+                                <option value="other">Other</option>
+                                <option value="cs">CS</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editPublicationYear" class="form-label fw-bold">Published Year <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control admin-input" id="editPublicationYear" name="publication_year" min="1900" max="2030" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editDescription" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control admin-input" id="editDescription" name="description" rows="4" required></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>Update Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success modal
+            document.getElementById('successMessage').textContent = 'Book uploaded successfully!';
+            const modal = new bootstrap.Modal(document.getElementById('successModal'));
+            modal.show();
+
+            // Reset form
+            document.getElementById('uploadForm').reset();
+
+            // Reload page to update books list
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while uploading the book.');
+    });
+});
+
+// Edit functionality
+document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const bookId = this.getAttribute('data-book-id');
+        const row = this.closest('tr');
+        const title = row.cells[0].textContent;
+        const author = row.cells[1].textContent;
+        const category = row.cells[2].textContent;
+
+        // Fetch full book data
+        fetch(`/api/books/${bookId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('editBookId').value = bookId;
+            document.getElementById('editTitle').value = data.title;
+            document.getElementById('editAuthor').value = data.author;
+            document.getElementById('editCategory').value = data.category;
+            document.getElementById('editPublicationYear').value = data.publication_year;
+            document.getElementById('editDescription').value = data.description;
+
+            const modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while loading book data.');
+        });
+    });
+});
+
+document.getElementById('editForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const bookId = document.getElementById('editBookId').value;
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+
+    fetch(`/api/admin/books/${bookId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('successMessage').textContent = 'Book updated successfully!';
+            const modal = new bootstrap.Modal(document.getElementById('successModal'));
+            modal.show();
+
+            // Close edit modal
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+
+            // Reload page to update books list
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while updating the book.');
+    });
+});
+
+// Delete functionality
+document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const bookId = this.getAttribute('data-book-id');
+        if (confirm('Are you sure you want to delete this book?')) {
+            fetch(`/api/admin/books/${bookId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('successMessage').textContent = 'Book deleted successfully!';
+                    const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                    modal.show();
+
+                    // Remove row from table
+                    this.closest('tr').remove();
+
+                    // Reload page to update books list
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the book.');
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

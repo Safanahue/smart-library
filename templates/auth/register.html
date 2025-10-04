@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="auth-page">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="auth-card shadow-lg">
+            <h1 class="h3 text-center mb-4">Join Smart Library</h1>
+            <p class="text-center text-muted mb-4">Create your account to start bookmarking favorites and receiving personalized recommendations.</p>
+            <form method="POST" action="{{ url_for('register') }}" novalidate>
+                {{ csrf_field()|safe if csrf_field is defined }}
+                <div class="mb-3">
+                    <label for="name" class="form-label">Full name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Jane Doe" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Create a strong password" required>
+                </div>
+                <button type="submit" class="btn btn-gradient w-100 py-2">Create Account</button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">Already have an account? <a href="{{ url_for('login') }}" class="link-light">Log in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

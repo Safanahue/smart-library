@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid admin-panel admin-dashboard">
+    <h1 class="h3 mb-4">Admin Dashboard</h1>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-stat shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Users</h6>
+                    <h3 class="fw-bold">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-stat shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Books</h6>
+                    <h3 class="fw-bold">{{ total_books }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-stat shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Downloads</h6>
+                    <h3 class="fw-bold">{{ total_downloads }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-stat shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Bookmarks</h6>
+                    <h3 class="fw-bold">{{ total_bookmarks }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Books</h5>
+            <div>
+                <a href="{{ url_for('admin_books') }}" class="btn btn-primary btn-sm me-2">Upload a Book</a>
+                <!-- Upload Book button removed as modal is deleted -->
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Uploaded</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in recent_books %}
+                            <tr data-book-id="{{ book.id }}">
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category }}</td>
+                                <td>{{ book.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger delete-book" data-book-id="{{ book.id }}">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-muted">No recent books.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Engagement Overview (Last 7 Days)</h5>
+            <canvas id="engagementChart" height="120"></canvas>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Announcements</h5>
+            <a href="{{ url_for('admin_announcements') }}" class="btn btn-primary btn-sm">Manage Announcements</a>
+        </div>
+        <div class="card-body">
+            {% set recent_announcements = announcements[:3] %}
+            {% if recent_announcements %}
+                {% for announcement in recent_announcements %}
+                <div class="border-start border-{{ announcement.announcement_type }} border-4 ps-3 mb-3">
+                    <h6 class="mb-1">{{ announcement.title }}</h6>
+                    <p class="text-muted small mb-1">{{ announcement.content[:100] }}{% if announcement.content|length > 100 %}...{% endif %}</p>
+                    <small class="text-muted">{{ announcement.created_at.strftime('%Y-%m-%d') }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No announcements yet. <a href="{{ url_for('admin_announcements') }}">Create one</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('engagementChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['7 days ago', '6 days ago', '5 days ago', '4 days ago', '3 days ago', '2 days ago', 'Yesterday'],
+                    datasets: [
+                        {
+                            label: 'Downloads',
+                            data: {{ downloads_per_day|tojson }},
+                            fill: false,
+                            borderColor: '#0d6efd',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Bookmarks',
+                            data: {{ bookmarks_per_day|tojson }},
+                            fill: false,
+                            borderColor: '#fd7e14',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Delete book functionality
+        document.querySelectorAll('.delete-book').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                if (confirm('Are you sure you want to delete this book?')) {
+                    fetch(`/api/admin/books/${bookId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('tr').remove();
+                        } else {
+                            alert('Error deleting book');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while deleting the book.');
+                    });
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Explore Books</h1>
+            <p class="text-muted mb-0">Browse the full library, filter by category, and search by topics you love.</p>
+        </div>
+        <form class="d-flex" role="search" method="get">
+            {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            <div class="input-group">
+                <input type="search" class="form-control" name="q" placeholder="Search books" value="{{ query }}">
+                <button class="btn btn-gradient" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-md-between">
+                <div class="d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
+                    <label for="categorySelect" class="form-label mb-0 fw-semibold">Filter by Category:</label>
+                    <select class="form-select" id="categorySelect" style="width: auto; min-width: 200px;">
+                        <option value="{{ url_for('all_books') }}" {% if not selected_category %}selected{% endif %}>All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ url_for('all_books', category=category) }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if query %}
+                    <div class="text-muted">Showing results for "{{ query }}"</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-12">
+            {% if ranked_books and query %}
+                <p class="text-muted">Showing top results for "{{ query }}"</p>
+            {% endif %}
+            <div class="row g-4">
+                {% for book in books %}
+                    {% include 'partials/book_card.html' %}
+                {% else %}
+                    <div class="col-12">
+                        <div class="alert alert-info">No books found. Try a different search term.</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

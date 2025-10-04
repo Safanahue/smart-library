@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <img src="{% if book.cover_image %}{{ url_for('cover', filename=book.cover_image) }}?t={{ book.created_at.timestamp() if book.created_at else '' }}{% else %}https://via.placeholder.com/400x600?text=No+Cover{% endif %}" class="card-img-top" alt="{{ book.title }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <p class="card-text">{{ book.author }}</p>
+                    <p class="card-text"><span class="fw-semibold">Category:</span> {{ book.category }}</p>
+                    <p class="card-text"><span class="fw-semibold">Published:</span> {{ book.publication_year }}</p>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="rating" data-rating="{{ book.average_rating() or 0 }}"></div>
+                        {% if current_user.is_authenticated %}
+                            <button class="btn btn-outline-primary bookmark-btn" data-book-id="{{ book.id }}">
+                                <i class="bi bi-bookmark"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    {% if book.pdf_file %}
+                        <a href="{{ url_for('download_book', book_id=book.id) }}" class="btn btn-success w-100">Download PDF</a>
+                    {% else %}
+                        <button class="btn btn-secondary w-100" disabled>No PDF Available</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h4>Overview</h4>
+                    <p>{{ book.description }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Reviews & Ratings</h5>
+                    <span class="badge bg-primary">Average: {{ book.average_rating() or 'N/A' }}</span>
+                </div>
+                <div class="card-body">
+                    {% if current_user.is_authenticated %}
+                        <form id="reviewForm" data-book-id="{{ book.id }}" class="mb-4">
+                            <div class="mb-3">
+                                <label for="rating" class="form-label">Rating</label>
+                                <select class="form-select" id="rating" name="rating" required>
+                                    <option value="">Choose rating</option>
+                                    {% for star in range(1,6) %}
+                                        <option value="{{ star }}" {% if user_review and user_review.rating == star %}selected{% endif %}>{{ star }} star{{ 's' if star > 1 else '' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="reviewText" class="form-label">Review</label>
+                                <textarea class="form-control" id="reviewText" name="review" rows="3">{{ user_review.review_text if user_review else '' }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info">Please <a href="{{ url_for('login') }}">log in</a> to leave a review.</div>
+                    {% endif %}
+
+                    <div id="reviewsList">
+                        {% for review in reviews %}
+                            <div class="border rounded p-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="mb-1">{{ review.user.name }}</h6>
+                                        <div class="rating" data-rating="{{ review.rating }}"></div>
+                                    </div>
+                                    <small class="text-muted">{{ review.updated_at.strftime('%Y-%m-%d') }}</small>
+                                </div>
+                                <p class="mb-0 mt-2">{{ review.review_text }}</p>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">No reviews yet. Be the first to write one!</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Similar Books</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        {% for similar in recommended %}
+                            {% set book = similar %}
+                            {% include 'partials/book_card.html' %}
+                        {% else %}
+                            <p class="text-muted mb-0">No similar books found.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Welcome back, {{ current_user.name }}!</h1>
+            <p class="text-muted mb-0">Discover your next favorite book</p>
+        </div>
+        <form class="d-flex" role="search" id="dashboardSearchForm" action="{{ url_for('all_books') }}" method="get">
+            <div class="input-group position-relative search-autocomplete-wrapper">
+                <input type="search" class="form-control search-input-enhanced" id="dashboardSearch" name="q" placeholder="Search books (e.g., Python, AI, Programming)..." autocomplete="off" value="">
+                <button class="btn btn-gradient" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+                <div id="searchSuggestions" class="list-group position-absolute w-100 search-suggestions-dropdown" style="z-index: 1050; top: 100%; left: 0; display: none;"></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-body">
+                    <h6 class="text-muted">Bookmarked</h6>
+                    <h3 class="fw-bold">{{ bookmarked_books|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-body">
+                    <h6 class="text-muted">Recommendations</h6>
+                    <h3 class="fw-bold">{{ recommended_books|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-body">
+                    <h6 class="text-muted">New Notifications</h6>
+                    <h3 class="fw-bold">{{ notifications|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-column flex-xl-row gap-3 justify-content-between align-items-xl-center">
+                    <div>
+                        <h5 class="mb-1">Latest Uploads</h5>
+                        <p class="text-muted small mb-0">Freshly added titles curated for your interests.</p>
+                    </div>
+                    <a href="{{ url_for('all_books') }}" class="btn btn-sm btn-gradient">Explore Library</a>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        {% for book in latest_books %}
+                            {% include 'partials/book_card.html' %}
+                        {% else %}
+                            <p class="text-muted mb-0">No recent uploads.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4 trending-section">
+        <div class="card-header d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-fire text-danger me-2"></i>Trending Books</h5>
+                <p class="text-muted small mb-0">Most popular books based on bookmarks, views, and downloads</p>
+            </div>
+            <span class="badge rounded-pill bg-gradient px-3 py-2">
+                <i class="bi bi-graph-up-arrow me-1"></i>Popular with readers
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                        {% for book in trending_books %}
+                            {% include 'partials/book_card.html' %}
+                        {% else %}
+                            <div class="col-12">
+                                <div class="alert alert-info d-flex align-items-center">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <span>No trending books yet. Start exploring and bookmarking books!</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Notifications</div>
+                <div class="card-body">
+                    {% for notification in notifications %}
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">{{ notification.title }}</h6>
+                            <p class="mb-0">{{ notification.message }}</p>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No notifications yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Recommended for You</div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        {% for book in recommended_books %}
+                            {% include 'partials/book_card.html' %}
+                        {% else %}
+                            <p class="text-muted mb-0">View some books to see tailored recommendations.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">Your Bookmarks</div>
+        <div class="card-body">
+            <div class="row g-4">
+                        {% for book in bookmarked_books %}
+                            {% include 'partials/book_card.html' %}
+                        {% else %}
+                            <p class="text-muted mb-0">Bookmark titles to see them here.</p>
+                        {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('dashboardSearch');
+    const suggestionsBox = document.getElementById('searchSuggestions');
+    const searchForm = document.getElementById('dashboardSearchForm');
+
+    let debounceTimeout = null;
+
+    if (searchInput && suggestionsBox) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            if (debounceTimeout) clearTimeout(debounceTimeout);
+
+            if (query.length === 0) {
+                suggestionsBox.innerHTML = '';
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            // Show loading indicator
+            suggestionsBox.innerHTML = '<div class="list-group-item"><i class="bi bi-hourglass-split me-2"></i>Searching...</div>';
+            suggestionsBox.style.display = 'block';
+
+            debounceTimeout = setTimeout(() => {
+                fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Search failed');
+                        return response.json();
+                    })
+                    .then(data => {
+                        suggestionsBox.innerHTML = '';
+                        if (data.length === 0) {
+                            suggestionsBox.innerHTML = '<div class="list-group-item text-muted"><i class="bi bi-search me-2"></i>No results found</div>';
+                            setTimeout(() => {
+                                suggestionsBox.style.display = 'none';
+                            }, 2000);
+                            return;
+                        }
+                        data.forEach((item, index) => {
+                            const suggestion = document.createElement('a');
+                            suggestion.href = `/books/${item.id}`;
+                            suggestion.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                            
+                            const textContent = document.createElement('div');
+                            textContent.innerHTML = `<strong>${item.title}</strong><br><small class="text-muted">${item.author}</small>`;
+                            
+                            const scoreBadge = document.createElement('span');
+                            scoreBadge.className = 'badge bg-primary rounded-pill';
+                            scoreBadge.textContent = `${Math.round(item.score * 100)}% match`;
+                            
+                            suggestion.appendChild(textContent);
+                            suggestion.appendChild(scoreBadge);
+                            suggestionsBox.appendChild(suggestion);
+                        });
+                        suggestionsBox.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Search error:', error);
+                        suggestionsBox.innerHTML = '<div class="list-group-item text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Search error. Please try again.</div>';
+                    });
+            }, 300);
+        });
+
+        // Handle keyboard navigation
+        searchInput.addEventListener('keydown', function(e) {
+            const items = suggestionsBox.querySelectorAll('.list-group-item-action');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                items[0].focus();
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!suggestionsBox.contains(e.target) && e.target !== searchInput) {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        // Focus on search input when pressing '/'
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '/' && document.activeElement !== searchInput) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,3 @@
+- [ ] Fix the `create_announcement` route in `app.py` to define the missing `announcement_type` variable
+- [ ] Test creating a new announcement and verify the announcement history updates
+- [ ] Verify toggling active status and deleting announcements work correctly

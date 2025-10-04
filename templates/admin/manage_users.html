@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Manage Users</h1>
+        <div class="text-muted">
+            <i class="bi bi-people me-2"></i>Total Users: {{ user_stats|length }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Bookmarks</th>
+                            <th>Downloads</th>
+                            <th>Reviews</th>
+                            <th>Feedback</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in user_stats %}
+                        <tr id="user-row-{{ stat.user.id }}">
+                            <td>{{ stat.user.id }}</td>
+                            <td>{{ stat.user.name }}</td>
+                            <td>{{ stat.user.email }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'danger' if stat.user.role == 'admin' else 'primary' }}">
+                                    {{ stat.user.role|upper }}
+                                </span>
+                            </td>
+                            <td>{{ stat.user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ stat.total_bookmarks }}</td>
+                            <td>{{ stat.total_downloads }}</td>
+                            <td>{{ stat.total_reviews }}</td>
+                            <td>{{ stat.total_feedback }}</td>
+                            <td>
+                                {% if stat.user.id != current_user.id %}
+                                <button class="btn btn-sm btn-outline-primary" onclick="toggleRole({{ stat.user.id }})">
+                                    <i class="bi bi-arrow-repeat"></i> Toggle Role
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteUser({{ stat.user.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                {% else %}
+                                <span class="text-muted small">You</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleRole(userId) {
+    if (!confirm('Are you sure you want to toggle this user\'s role?')) return;
+    
+    fetch(`/api/admin/users/${userId}/toggle-role`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to toggle role');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred');
+    });
+}
+
+function deleteUser(userId) {
+    if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+    
+    fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById(`user-row-${userId}`).remove();
+        } else {
+            alert(data.error || 'Failed to delete user');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred');
+    });
+}
+</script>
+{% endblock %}

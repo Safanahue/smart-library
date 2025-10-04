@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-section text-center text-light py-5 py-md-6 overflow-hidden position-relative">
+    <div class="container position-relative">
+        <div class="hero-grid"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-bubbles">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-8">
+                <div class="brand-badge d-inline-flex align-items-center gap-3 mb-4 px-4 py-2">
+                    <i class="bi bi-book-fill fs-1 text-primary"></i>
+                    <div class="text-start">
+                        <p class="mb-0 text-uppercase small fw-semibold letter-spacing">Smart Library</p>
+                        <span class="fw-semibold">Discover. Learn. Grow.</span>
+                    </div>
+                </div>
+                <h1 class="display-3 fw-semibold mb-3">Personalized Reading Powered by Intelligence</h1>
+                <p class="lead mb-4">Explore a curated collection of books tailored to your interests with our AI-driven recommendation engine.</p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a href="{{ url_for('register') }}" class="btn btn-gradient btn-lg">Start Your Journey</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Sign In</a>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator mt-5">
+            <span class="d-block text-uppercase small fw-semibold">Scroll to Explore</span>
+            <i class="bi bi-chevron-double-down"></i>
+        </div>
+    </div>
+</section>
+
+<section class="featured-section py-5">
+    <div class="container">
+        <div class="glass-panel p-4 p-md-5">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-4">
+                <div>
+                    <h2 class="fw-semibold mb-3">A Sneak Peek Into the Library</h2>
+                    <p class="text-muted mb-0">Preview a handful of trending titles. Sign in to unlock the full dashboard and personalized recommendations.</p>
+                </div>
+                <a href="{{ url_for('login') }}" class="btn btn-gradient btn-lg">Access Dashboard</a>
+            </div>
+            <div class="row g-4 mt-1">
+                {% if featured_books %}
+                    {% for book in featured_books %}
+                        {% set card_only = True %}
+                        {% include 'partials/book_preview_card.html' with context %}
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <p class="text-muted mb-0">Sign in to explore the complete collection.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about-section py-5 py-md-6">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <div class="glass-panel p-4 p-md-5 text-start">
+                    <h2 class="fw-semibold mb-3">Smart Library in Three Steps</h2>
+                    <p class="text-muted mb-4">Harness intelligent search, organize your reading lists, and stay inspired with personalized recommendations aligned with your goals.</p>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="icon"><i class="bi bi-compass"></i></div>
+                            <div>
+                                <h5>Discover Curated Reads</h5>
+                                <p>Browse expertly selected titles across programming, AI, data science, and more.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="icon"><i class="bi bi-stars"></i></div>
+                            <div>
+                                <h5>Tailored Recommendations</h5>
+                                <p>Our TF-IDF engine highlights books aligned with your interests and past activity.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="icon"><i class="bi bi-journal-check"></i></div>
+                            <div>
+                                <h5>Track Progress Effortlessly</h5>
+                                <p>Bookmark, review, and manage your library from a sleek dashboard.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-panel p-0 overflow-hidden mockup-card">
+                    <div class="mockup-header d-flex justify-content-between align-items-center px-4 py-3">
+                        <span class="fw-semibold">Real-Time Search Preview</span>
+                        <div class="traffic-lights">
+                            <span class="red"></span>
+                            <span class="yellow"></span>
+                            <span class="green"></span>
+                        </div>
+                    </div>
+                    <div class="mockup-body p-4">
+                        <div class="mockup-search mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" placeholder="Search for AI, DevOps, Algorithms…" disabled>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled mockup-results">
+                            <li>
+                                <h6 class="mb-1">Designing Data-Intensive Applications</h6>
+                                <p class="small mb-0">Martin Kleppmann • Data Engineering</p>
+                            </li>
+                            <li>
+                                <h6 class="mb-1">Hands-On Machine Learning</h6>
+                                <p class="small mb-0">Aurélien Géron • Machine Learning</p>
+                            </li>
+                            <li>
+                                <h6 class="mb-1">The Pragmatic Programmer</h6>
+                                <p class="small mb-0">Andrew Hunt, David Thomas • Programming</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section py-5">
+    <div class="container text-center">
+        <div class="glass-panel p-5">
+            <h2 class="fw-semibold mb-3">Ready to Level Up Your Reading?</h2>
+            <p class="lead text-muted mb-4">Join Smart Library to unlock intelligent recommendations, stay organized, and access curated knowledge anytime.</p>
+            <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                <a href="{{ url_for('register') }}" class="btn btn-gradient btn-lg">Create a Free Account</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">I Already Have an Account</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
